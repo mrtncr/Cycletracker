@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cycle">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect fill='%23f59e0b' width='100' height='100' rx='20'/%3E%3Ctext x='50' y='70' font-size='60' text-anchor='middle' fill='%23000' font-weight='800'%3E💪%3C/text%3E%3C/svg%3E">
+<title>Cycle Tracker Pro</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#0a0a0f;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;color:#e4e4e7;max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:max(80px,env(safe-area-inset-bottom));overscroll-behavior:none}
+::-webkit-scrollbar{display:none}
+@keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.fi{animation:fadeUp .5s ease forwards}
+.fi2{animation:fadeUp .5s ease .15s forwards;opacity:0}
+.ir{animation:slideIn .3s ease forwards;opacity:0}
+button{font-family:inherit;cursor:pointer;border:none;background:none;-webkit-appearance:none}
+button:active{transform:scale(.93);opacity:.8}
+textarea,input{font-family:inherit;-webkit-appearance:none}
+.hdr{padding:20px 20px 0;position:relative}
+.glow{position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;pointer-events:none}
+.phase-tag{font-size:11px;font-weight:700;letter-spacing:3px}
+.title{font-size:28px;font-weight:800;letter-spacing:-1px;color:#fafafa;margin-bottom:2px}
+.sub{font-size:12px;color:#71717a;margin-bottom:4px}
+.dates{font-size:10px;color:#3f3f46;margin-bottom:16px}
+.pbar{background:#18181b;border-radius:6px;height:6px;overflow:hidden;margin-bottom:16px}
+.pfill{height:100%;border-radius:6px;transition:width .5s ease}
+.stats{display:flex;gap:8px;margin-bottom:16px;padding:0 20px}
+.stat{flex:1;background:#18181b;border-radius:12px;padding:10px 12px}
+.stat-val{font-size:18px;font-weight:800;letter-spacing:-.5px}
+.stat-lbl{font-size:10px;color:#52525b;font-weight:600;letter-spacing:1px;margin-top:2px}
+.week{display:flex;gap:4px;justify-content:space-between;padding:0 20px;margin-bottom:16px}
+.wday{flex:1;border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:all .2s}
+.wday-name{font-size:10px;font-weight:600}
+.wday-num{font-size:16px;font-weight:800}
+.wday-dot{width:6px;height:6px;border-radius:50%}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:0 20px;margin-bottom:12px}
+.nav-btn{background:#18181b;border-radius:8px;padding:6px 14px;font-size:14px;font-weight:700;color:#fafafa;transition:all .15s}
+.nav-center{text-align:center}
+.nav-day{font-size:14px;font-weight:700}
+.nav-sub{font-size:10px;color:#52525b}
+.today-btn{margin:0 20px 12px;width:calc(100% - 40px);border-radius:10px;padding:8px;font-size:12px;font-weight:700;transition:all .15s}
+.items{padding:0 20px 20px;display:flex;flex-direction:column;gap:6px}
+.item{display:flex;align-items:center;gap:10px;border-radius:14px;padding:12px 14px;cursor:pointer;transition:all .15s}
+.chk{width:28px;height:28px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;font-weight:700;transition:all .2s}
+.drug-name{font-size:13px;font-weight:700}
+.drug-dose{font-size:11px;margin-top:1px}
+.route{font-size:9px;font-weight:800;letter-spacing:1px;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.notes{padding:0 20px 24px}
+.notes textarea{width:100%;background:#18181b;border:1px solid #27272a;border-radius:12px;padding:12px;color:#a1a1aa;font-size:13px;resize:vertical;min-height:60px;outline:none}
+.section-lbl{font-size:10px;font-weight:700;color:#52525b;letter-spacing:2px;margin-bottom:8px;text-transform:uppercase}
+.phases{display:flex;gap:3px;border-radius:8px;overflow:hidden;margin:0 20px 24px}
+.ph{height:28px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.ph span{font-size:9px;font-weight:800;letter-spacing:.5px}
+.dp{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.dp-title{font-size:11px;font-weight:700;letter-spacing:4px;color:#f59e0b;margin-bottom:8px}
+.dp-head{font-size:26px;font-weight:800;color:#fafafa;letter-spacing:-1px;margin-bottom:6px}
+.dp-sub{font-size:13px;color:#52525b}
+.cal{background:#18181b;border-radius:20px;padding:20px;width:100%;max-width:360px;border:1px solid #27272a;margin-top:32px}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.cal-nav button{color:#a1a1aa;font-size:20px;padding:4px 12px}
+.cal-nav div{font-size:16px;font-weight:700;color:#fafafa}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-hdr{text-align:center;font-size:10px;font-weight:700;color:#52525b;padding:4px;letter-spacing:1px}
+.cal-cell{width:100%;aspect-ratio:1;border-radius:10px;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.go-btn{margin-top:20px;background:#f59e0b;color:#000;border-radius:14px;padding:14px 40px;font-size:15px;font-weight:800;letter-spacing:.5px}
+.empty{text-align:center;padding:40px;color:#333}
+.empty-icon{font-size:32px;margin-bottom:8px}
+.empty-text{font-size:14px;font-weight:600}
+.bottomnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#0a0a0fe6;backdrop-filter:blur(20px);border-top:1px solid #18181b;padding:12px 20px;padding-bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:8px;z-index:100}
+.bnav-btn{flex:1;background:#18181b;border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:600;color:#52525b;transition:all .15s}
+.bnav-btn.active{background:#27272a;color:#fafafa}
+.bnav-icon{font-size:18px}
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:#000c;z-index:200;display:none;align-items:flex-end;animation:fadeIn .2s ease}
+.modal.show{display:flex}
+.sheet{background:#18181b;border-radius:20px 20px 0 0;width:100%;max-width:480px;margin:0 auto;padding:24px;padding-bottom:max(24px,env(safe-area-inset-bottom));max-height:80vh;overflow-y:auto;animation:slideUp .3s ease}
+.sheet-title{font-size:20px;font-weight:800;color:#fafafa;margin-bottom:16px}
+.sheet-close{position:absolute;top:20px;right:20px;width:32px;height:32px;border-radius:8px;background:#27272a;color:#a1a1aa;font-size:20px;display:flex;align-items:center;justify-content:center}
+.input-group{margin-bottom:16px}
+.input-lbl{font-size:11px;font-weight:700;color:#52525b;letter-spacing:1px;margin-bottom:6px;text-transform:uppercase}
+.input{width:100%;background:#0a0a0f;border:1px solid #27272a;border-radius:10px;padding:10px 12px;color:#fafafa;font-size:14px;outline:none}
+.input:focus{border-color:#3b82f6}
+.btn{width:100%;background:#3b82f6;color:#fff;border-radius:10px;padding:12px;font-size:14px;font-weight:700;margin-top:8px}
+.btn-sec{background:#27272a;color:#a1a1aa}
+.side-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.side-btn{background:#0a0a0f;border:1px solid #27272a;border-radius:10px;padding:12px;font-size:12px;font-weight:600;color:#a1a1aa;display:flex;align-items:center;justify-content:space-between}
+.side-btn.active{border-color:#3b82f6;color:#3b82f6;background:#3b82f615}
+.inj-site{background:#0a0a0f;border:1px solid #27272a;border-radius:10px;padding:12px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;color:#a1a1aa}
+.inj-site.last{border-color:#f59e0b;background:#f59e0b15;color:#f59e0b}
+.meas-card{background:#0a0a0f;border:1px solid #27272a;border-radius:12px;padding:14px;margin-bottom:12px}
+.meas-date{font-size:11px;color:#52525b;margin-bottom:8px}
+.meas-row{display:flex;gap:12px;margin-bottom:6px}
+.meas-item{flex:1}
+.meas-val{font-size:16px;font-weight:800;color:#fafafa}
+.meas-lbl{font-size:10px;color:#52525b;margin-top:2px}
+.chart-bar{background:#18181b;border-radius:6px;height:40px;margin-bottom:4px;position:relative;overflow:hidden}
+.chart-fill{height:100%;background:linear-gradient(90deg,#3b82f6,#3b82f688);border-radius:6px}
+.chart-lbl{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;color:#fafafa;z-index:1}
+.warn{background:#f59e0b15;border:1px solid #f59e0b30;border-radius:10px;padding:12px;margin-bottom:16px;font-size:12px;color:#f59e0b;line-height:1.6}
+.badge{display:inline-block;background:#27272a;color:#a1a1aa;font-size:10px;font-weight:700;padding:4px 8px;border-radius:6px;margin-left:8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal" class="modal" onclick="if(event.target===this)closeModal()"></div>
+<script>
+const M=["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"];
+const D=["Paz","Pzt","Sal","Çar","Per","Cum","Cmt"];
+const DRUGS={
+"TEST E":{c:"#3b82f6",s:"TEST E",r:"IM",l:"Testosterone Enanthate - 1.0 mL (250 mg)"},
+"DBOL":{c:"#f59e0b",s:"DBOL",r:"ORAL",l:"Dianabol - 30 mg"},
+"HCG250":{c:"#10b981",s:"HCG",r:"subQ",l:"HCG - 250 IU"},
+"HCG500":{c:"#10b981",s:"HCG",r:"subQ",l:"HCG - 500 IU"},
+"EXEM":{c:"#a855f7",s:"EXEM",r:"ORAL",l:"Exemestane - 12.5 mg"},
+"TUDCA":{c:"#14b8a6",s:"TUDCA",r:"ORAL",l:"TUDCA - 500 mg"},
+"CIALIS":{c:"#ef4444",s:"CIALIS",r:"ORAL",l:"Cialis - 5 mg"},
+"MK677":{c:"#eab308",s:"MK-677",r:"ORAL",l:"MK-677 - 25 mg"},
+"NOLVA40":{c:"#ec4899",s:"NOLVA",r:"ORAL",l:"Nolvadex - 40 mg"},
+"NOLVA20":{c:"#ec4899",s:"NOLVA",r:"ORAL",l:"Nolvadex - 20 mg"},
+"CLOMID50":{c:"#6366f1",s:"CLOMID",r:"ORAL",l:"Clomid - 50 mg"},
+"CLOMID25":{c:"#6366f1",s:"CLOMID",r:"ORAL",l:"Clomid - 25 mg"}
+};
+
+const INJ_SITES=["Sağ Deltoid","Sol Deltoid","Sağ VL","Sol VL","Sağ Glute","Sol Glute"];
+const SIDE_EFFECTS=["Su Tutma","Akne","Gyno Belirtisi","Libido Düşük","Libido Yüksek","Uyku Sorunu","Yorgunluk","Kas Krampı","Baş Ağrısı","Sinirlilik"];
+
+let S={start:null,checks:{},notes:{},inj:{},sides:{},meas:[],tab:"main",sel:0,cycle:[]};
+
+function genCycle(sd){
+const d=[];for(let i=0;i<168;i++){
+const dt=new Date(sd);dt.setDate(dt.getDate()+i);
+const w=Math.floor(i/7)+1,dow=dt.getDay(),it=[];
+if(w<=12){
+if(dow===1||dow===4)it.push("TEST E");
+if(w<=6)it.push("DBOL");
+if(dow===1||dow===4)it.push("HCG250");
+if(i%2===0)it.push("EXEM");
+if(w<=6)it.push("TUDCA");
+it.push("CIALIS");
+}else if(w<=14){
+if(i%2===0)it.push("HCG500");
+if(i%2===1)it.push("EXEM");
+it.push("CIALIS");
+}else if(w<=18){
+const pw=w-14;
+it.push(pw<=2?"NOLVA40":"NOLVA20");
+it.push(pw<=2?"CLOMID50":"CLOMID25");
+it.push("CIALIS");
+}
+it.push("MK677");
+const ds=dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
+d.push([ds,it]);
+}
+return d;
+}
+
+function phase(w){
+if(w<=6)return{n:"KICKSTART",c:"#f59e0b",d:"Test E + Dbol + Destek"};
+if(w<=12)return{n:"ANA KÜTLE",c:"#3b82f6",d:"Test E + Destek"};
+if(w<=14)return{n:"ARINMA",c:"#eab308",d:"HCG Ramp"};
+if(w<=18)return{n:"PCT",c:"#10b981",d:"Nolvadex + Clomid"};
+return{n:"POST-PCT",c:"#a855f7",d:"MK-677"};
+}
+
+function fmt(ds){const d=new Date(ds+"T12:00:00");return{day:d.getDate(),month:M[d.getMonth()],wd:D[d.getDay()],full:d}}
+function todayStr(){const n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0")}
+
+function save(){
+try{
+if(S.start)localStorage.setItem("ct4-start",S.start.toISOString());
+localStorage.setItem("ct4-checks",JSON.stringify(S.checks));
+localStorage.setItem("ct4-notes",JSON.stringify(S.notes));
+localStorage.setItem("ct4-inj",JSON.stringify(S.inj));
+localStorage.setItem("ct4-sides",JSON.stringify(S.sides));
+localStorage.setItem("ct4-meas",JSON.stringify(S.meas));
+}catch(e){alert("Veri kaydetme hatası: "+e.message)}
+}
+
+function load(){
+try{
+const st=localStorage.getItem("ct4-start");if(st)S.start=new Date(st);
+const ch=localStorage.getItem("ct4-checks");if(ch)S.checks=JSON.parse(ch);
+const nt=localStorage.getItem("ct4-notes");if(nt)S.notes=JSON.parse(nt);
+const inj=localStorage.getItem("ct4-inj");if(inj)S.inj=JSON.parse(inj);
+const si=localStorage.getItem("ct4-sides");if(si)S.sides=JSON.parse(si);
+const ms=localStorage.getItem("ct4-meas");if(ms)S.meas=JSON.parse(ms);
+}catch(e){alert("Veri yükleme hatası: "+e.message)}
+if(S.start){
+S.cycle=genCycle(S.start);
+const td=todayStr(),idx=S.cycle.findIndex(x=>x[0]===td);
+S.sel=idx>=0?idx:0;
+}
+}
+
+function resetAll(){
+if(!confirm("TÜM VERİLERİ SİLMEK istediğinden emin misin? Bu işlem geri alınamaz!"))return;
+S={start:null,checks:{},notes:{},inj:{},sides:{},meas:[],tab:"main",sel:0,cycle:[]};
+try{
+localStorage.removeItem("ct4-start");
+localStorage.removeItem("ct4-checks");
+localStorage.removeItem("ct4-notes");
+localStorage.removeItem("ct4-inj");
+localStorage.removeItem("ct4-sides");
+localStorage.removeItem("ct4-meas");
+}catch(e){}
+render();
+}
+
+function exportData(){
+const exp={
+version:4,
+start:S.start?S.start.toISOString():null,
+checks:S.checks,
+notes:S.notes,
+inj:S.inj,
+sides:S.sides,
+meas:S.meas,
+exported:new Date().toISOString()
+};
+const blob=new Blob([JSON.stringify(exp,null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="cycle-backup-"+new Date().toISOString().split("T")[0]+".json";
+a.click();
+URL.revokeObjectURL(url);
+}
+
+function importData(){
+const inp=document.createElement("input");
+inp.type="file";
+inp.accept=".json";
+inp.onchange=e=>{
+const f=e.target.files[0];
+if(!f)return;
+const r=new FileReader();
+r.onload=ev=>{
+try{
+const imp=JSON.parse(ev.target.result);
+if(imp.version!==4)throw new Error("Geçersiz dosya versiyonu");
+if(!confirm("Mevcut veriler SİLİNECEK ve yedek yüklenecek. Devam et?"))return;
+S.start=imp.start?new Date(imp.start):null;
+S.checks=imp.checks||{};
+S.notes=imp.notes||{};
+S.inj=imp.inj||{};
+S.sides=imp.sides||{};
+S.meas=imp.meas||[];
+S.tab="main";
+if(S.start){
+S.cycle=genCycle(S.start);
+const td=todayStr(),idx=S.cycle.findIndex(x=>x[0]===td);
+S.sel=idx>=0?idx:0;
+}
+save();
+render();
+alert("Yedek başarıyla yüklendi!");
+}catch(err){alert("Yedek yükleme hatası: "+err.message)}
+};
+r.readAsText(f);
+};
+inp.click();
+}
+
+function setStart(d){
+S.start=d;S.checks={};S.notes={};S.inj={};S.sides={};S.meas=[];S.tab="main";
+S.cycle=genCycle(d);
+const td=todayStr(),idx=S.cycle.findIndex(x=>x[0]===td);
+S.sel=idx>=0?idx:0;
+save();render();
+}
+
+function toggle(ds,i){
+const k=ds+":"+i;
+if(S.checks[k])delete S.checks[k];else S.checks[k]=Date.now();
+save();render();
+}
+
+function openModal(id){
+document.getElementById("modal").className="modal show";
+document.getElementById("modal").innerHTML='<div class="sheet" onclick="event.stopPropagation()">'+document.getElementById(id).innerHTML+'</div>';
+}
+
+function closeModal(){
+document.getElementById("modal").className="modal";
+document.getElementById("modal").innerHTML="";
+}
+
+function addInj(){
+const ds=S.cycle[S.sel][0];
+const site=document.getElementById("inj-site").value;
+const note=document.getElementById("inj-note").value;
+if(!site){alert("Enjeksiyon bölgesi seç");return}
+S.inj[ds]={site,note,time:Date.now()};
+save();closeModal();render();
+}
+
+function addSides(){
+const ds=S.cycle[S.sel][0];
+const sel=[];
+document.querySelectorAll(".side-btn.active").forEach(b=>{sel.push(b.dataset.side)});
+const note=document.getElementById("side-note").value;
+S.sides[ds]={effects:sel,note,time:Date.now()};
+save();closeModal();render();
+}
+
+function addMeas(){
+const w=parseFloat(document.getElementById("meas-weight").value);
+const bf=parseFloat(document.getElementById("meas-bf").value);
+const ch=parseFloat(document.getElementById("meas-chest").value);
+const ar=parseFloat(document.getElementById("meas-arm").value);
+const wa=parseFloat(document.getElementById("meas-waist").value);
+const note=document.getElementById("meas-note").value;
+if(!w){alert("Kilo zorunlu");return}
+S.meas.push({date:S.cycle[S.sel][0],weight:w,bf,chest:ch,arm:ar,waist:wa,note,time:Date.now()});
+S.meas.sort((a,b)=>new Date(a.date)-new Date(b.date));
+save();closeModal();render();
+}
+
+function toggleSide(btn,side){
+btn.classList.toggle("active");
+}
+
+window.addEventListener("touchstart",e=>{
+const x=e.touches[0].clientX;
+window._swipeStart=x;
+});
+
+window.addEventListener("touchend",e=>{
+if(!window._swipeStart)return;
+const x=e.changedTouches[0].clientX;
+const d=window._swipeStart-x;
+window._swipeStart=null;
+if(Math.abs(d)<50)return;
+if(S.tab!=="main")return;
+if(d>0&&S.sel<167)S.sel++;
+else if(d<0&&S.sel>0)S.sel--;
+render();
+});
+
+function renderPicker(){
+const now=new Date();
+let py=now.getFullYear(),pm=now.getMonth(),psel=null;
+
+function draw(){
+const fd=new Date(py,pm,1).getDay(),dim=new Date(py,pm+1,0).getDate();
+let cells="";
+for(let i=0;i<fd;i++)cells+='<div></div>';
+for(let d=1;d<=dim;d++){
+const sel=psel===d;
+cells+=`<button class="cal-cell" onclick="window._pickDay(${d})" style="background:${sel?"#f59e0b":"#0a0a0f"};color:${sel?"#000":"#a1a1aa"};font-weight:${sel?800:500}">${d}</button>`;
+}
+let hdrs="";D.forEach(d=>{hdrs+=`<div class="cal-hdr">${d}</div>`});
+const goBtn=psel?`<button class="go-btn fi" onclick="window._confirmDate()" style="animation-delay:.1s;opacity:0">${psel} ${M[pm]} ${py} — Başla →</button>`:"";
+
+document.getElementById("app").innerHTML=`
+<div class="dp">
+<div class="fi" style="text-align:center">
+<div class="dp-title">CYCLE TRACKER PRO</div>
+<div class="dp-head">Başlangıç Tarihi Seç</div>
+<div class="dp-sub">24 haftalık programın ilk günü</div>
+</div>
+<div class="cal fi2">
+<div class="cal-nav">
+<button onclick="window._prevM()">‹</button>
+<div>${M[pm]} ${py}</div>
+<button onclick="window._nextM()">›</button>
+</div>
+<div class="cal-grid">${hdrs}${cells}</div>
+</div>
+${goBtn}
+</div>`;
+}
+
+window._prevM=()=>{if(pm===0){pm=11;py--}else pm--;psel=null;draw()};
+window._nextM=()=>{if(pm===11){pm=0;py++}else pm++;psel=null;draw()};
+window._pickDay=(d)=>{psel=d;draw()};
+window._confirmDate=()=>{setStart(new Date(py,pm,psel))};
+draw();
+}
+
+function renderMain(){
+const td=todayStr();
+const[ds,items]=S.cycle[S.sel];
+const di=fmt(ds),si=S.sel,wk=Math.floor(si/7)+1;
+const ph=phase(wk),isT=ds===td;
+const comp=items.filter((_,i)=>S.checks[ds+":"+i]).length;
+const tot=items.length;
+const ws=Math.floor(si/7)*7;
+const wds=S.cycle.slice(ws,ws+7);
+const s0=fmt(S.cycle[0][0]),s1=fmt(S.cycle[167][0]);
+
+let ti=0,tdo=0,tdays=0,dd=0;
+for(let i=0;i<S.cycle.length;i++){
+const[dt,its]=S.cycle[i];if(dt>td)break;
+tdays++;ti+=its.length;let dc=0;
+its.forEach((_,j)=>{if(S.checks[dt+":"+j]){tdo++;dc++}});
+if(dc===its.length&&its.length>0)dd++;
+}
+const pct=ti>0?Math.round(tdo/ti*100):0;
+
+let weekHtml="";
+wds.forEach(([dt,its],i)=>{
+const info=fmt(dt),gi=ws+i,isSel=gi===si,isTo=dt===td;
+const allDone=its.length>0&&its.every((_,j)=>S.checks[dt+":"+j]);
+weekHtml+=`<button class="wday" onclick="window._sel(${gi})" style="background:${isSel?"#27272a":"transparent"};${isTo?`outline:2px solid ${ph.c};outline-offset:-2px`:""}">
+<div class="wday-name" style="color:${isSel?"#fafafa":"#52525b"}">${info.wd}</div>
+<div class="wday-num" style="color:${isSel?"#fafafa":"#71717a"}">${info.day}</div>
+<div class="wday-dot" style="background:${allDone?"#10b981":dt<td?"#ef444466":"#27272a"}"></div>
+</button>`;
+});
+
+let itemsHtml="";
+if(items.length===0){
+itemsHtml='<div class="empty"><div class="empty-icon">😴</div><div class="empty-text">Dinlenme günü</div></div>';
+}else{
+items.forEach((dk,i)=>{
+const m=DRUGS[dk],dose=m.l.split(" - ")[1]||"";
+const ic=!!S.checks[ds+":"+i];
+itemsHtml+=`<div class="item ir" style="animation-delay:${i*.05}s;background:${ic?"#10b98110":"#18181b"};border:1px solid ${ic?"#10b98130":m.c+"15"}" onclick="window._tog('${ds}',${i})">
+<div class="chk" style="background:${ic?"#10b981":"#27272a"}">${ic?"✓":""}</div>
+<div style="flex:1;min-width:0">
+<div class="drug-name" style="color:${ic?"#10b981":"#fafafa"};text-decoration:${ic?"line-through":"none"};opacity:${ic?.7:1}">${m.s}</div>
+<div class="drug-dose" style="color:${ic?"#10b98188":"#71717a"};text-decoration:${ic?"line-through":"none"}">${dose}</div>
+</div>
+<div class="route" style="color:${m.c};background:${m.c}15">${m.r}</div>
+</div>`;
+});
+}
+
+const tidx=S.cycle.findIndex(d=>d[0]===td);
+const todayBtnHtml=!isT&&tidx>=0?`<button class="today-btn" onclick="window._sel(${tidx})" style="background:${ph.c}15;border:1px solid ${ph.c}30;color:${ph.c}">↩ Bugüne Dön</button>`:"";
+
+const phases=[
+{w:6,l:"Kick",c:"#f59e0b",s:1,e:6},{w:6,l:"Kütle",c:"#3b82f6",s:7,e:12},
+{w:2,l:"Wash",c:"#eab308",s:13,e:14},{w:4,l:"PCT",c:"#10b981",s:15,e:18},
+{w:6,l:"Post",c:"#a855f7",s:19,e:24}
+];
+let phHtml="";
+phases.forEach((p,i)=>{
+const act=wk>=p.s&&wk<=p.e;
+const br=i===0?"6px 0 0 6px":i===4?"0 6px 6px 0":"0";
+phHtml+=`<div class="ph" style="flex:${p.w};background:${act?p.c+"33":p.c+"11"};border:${act?"2px solid "+p.c:"1px solid "+p.c+"22"};border-radius:${br}"><span style="color:${p.c}">${p.l}</span></div>`;
+});
+
+const pctColor=pct>=80?"#10b981":pct>=50?"#f59e0b":"#ef4444";
+const todayColor=isT?(comp===tot&&tot>0?"#10b981":"#f59e0b"):"#52525b";
+
+const hasInj=items.some(x=>x==="TEST E"||x==="HCG250"||x==="HCG500");
+const injData=S.inj[ds];
+let injHtml="";
+if(hasInj){
+injHtml=`<div style="padding:0 20px 20px">
+<div class="section-lbl">Enjeksiyon Bölgesi</div>
+${injData?`<div class="inj-site last" onclick="openModal('inj-tpl')"><span>✓ ${injData.site}</span><span style="font-size:10px">${injData.note||""}</span></div>`:`<button class="btn btn-sec" onclick="openModal('inj-tpl')">+ Enjeksiyon Kaydı Ekle</button>`}
+</div>`;
+}
+
+const sideData=S.sides[ds];
+let sideHtml="";
+if(sideData&&sideData.effects.length>0){
+sideHtml=`<div style="padding:0 20px 20px">
+<div class="section-lbl">Yan Etkiler <span class="badge">${sideData.effects.length}</span></div>
+<div style="background:#18181b;border-radius:10px;padding:12px;font-size:12px;color:#a1a1aa">
+${sideData.effects.map(e=>`<div style="margin-bottom:4px">• ${e}</div>`).join("")}
+${sideData.note?`<div style="margin-top:8px;color:#71717a;font-style:italic">"${sideData.note}"</div>`:""}
+</div>
+</div>`;
+}
+
+return`
+<div class="hdr">
+<div class="glow" style="background:radial-gradient(circle,${ph.c}15 0%,transparent 70%)"></div>
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+<div class="phase-tag" style="color:${ph.c}">${ph.n}</div>
+<button onclick="S.tab='settings';render()" style="background:#18181b;border:1px solid #27272a;border-radius:8px;color:#52525b;font-size:18px;padding:4px 10px">⚙️</button>
+</div>
+<div class="title">CYCLE TRACKER</div>
+<div class="sub">${ph.d}</div>
+<div class="dates">${s0.day} ${s0.month} → ${s1.day} ${s1.month} · Hafta ${wk}/24</div>
+<div class="pbar"><div class="pfill" style="width:${wk/24*100}%;background:linear-gradient(90deg,${ph.c},${ph.c}88)"></div></div>
+</div>
+<div class="stats">
+<div class="stat" style="border:1px solid ${pctColor}20"><div class="stat-val" style="color:${pctColor}">%${pct}</div><div class="stat-lbl">Uyum</div></div>
+<div class="stat" style="border:1px solid #3b82f620"><div class="stat-val" style="color:#3b82f6">${dd}/${tdays}</div><div class="stat-lbl">Gün</div></div>
+<div class="stat" style="border:1px solid ${todayColor}20"><div class="stat-val" style="color:${todayColor}">${comp}/${tot}</div><div class="stat-lbl">Bugün</div></div>
+</div>
+<div class="week">${weekHtml}</div>
+<div class="nav">
+<button class="nav-btn" onclick="S.sel=Math.max(0,S.sel-1);render()" style="color:${si===0?"#333":"#fafafa"}">‹</button>
+<div class="nav-center">
+<div class="nav-day" style="color:${isT?ph.c:"#a1a1aa"}">${isT?"BUGÜN":di.day+" "+di.month}</div>
+<div class="nav-sub">Gün ${si+1}/168</div>
+</div>
+<button class="nav-btn" onclick="S.sel=Math.min(167,S.sel+1);render()" style="color:${si===167?"#333":"#fafafa"}">›</button>
+</div>
+${todayBtnHtml?`<div style="padding:0 20px;margin-bottom:12px">${todayBtnHtml}</div>`:""}
+<div class="items">${itemsHtml}</div>
+${injHtml}
+${sideHtml}
+<div class="notes">
+<div class="section-lbl">Notlar</div>
+<textarea id="nt" placeholder="Yan etki, his, genel durum..." oninput="window._note()">${S.notes[ds]||""}</textarea>
+</div>
+<div style="padding:0 20px 24px">
+<div class="section-lbl" style="margin-bottom:10px">Faz Haritası</div>
+<div class="phases">${phHtml}</div>
+</div>
+<div style="padding:0 20px 20px">
+<button class="btn btn-sec" onclick="openModal('side-tpl')" style="margin-bottom:8px">+ Yan Etki Ekle</button>
+</div>
+<div class="bottomnav">
+<button class="bnav-btn active" onclick="S.tab='main';render()"><div class="bnav-icon">📋</div>Günlük</button>
+<button class="bnav-btn" onclick="S.tab='stats';render()"><div class="bnav-icon">📊</div>İstatistik</button>
+<button class="bnav-btn" onclick="S.tab='meas';render()"><div class="bnav-icon">📏</div>Ölçüm</button>
+<button class="bnav-btn" onclick="S.tab='settings';render()"><div class="bnav-icon">⚙️</div>Ayarlar</button>
+</div>`;
+}
+
+function renderStats(){
+const td=todayStr();
+let weekStats=[];
+for(let w=0;w<24;w++){
+const wstart=w*7,wend=Math.min((w+1)*7,168);
+let total=0,done=0;
+for(let i=wstart;i<wend;i++){
+const[dt,its]=S.cycle[i];
+if(dt>td)break;
+total+=its.length;
+its.forEach((_,j)=>{if(S.checks[dt+":"+j])done++});
+}
+const pct=total>0?Math.round(done/total*100):0;
+weekStats.push({week:w+1,pct,done,total});
+}
+
+const lastInj=Object.keys(S.inj).sort().reverse()[0];
+const lastInjData=lastInj?S.inj[lastInj]:null;
+
+let injRotation="";
+if(lastInjData){
+const lastSite=lastInjData.site;
+const lastIdx=INJ_SITES.indexOf(lastSite);
+const nextIdx=(lastIdx+1)%INJ_SITES.length;
+const nextSite=INJ_SITES[nextIdx];
+injRotation=`
+<div style="padding:0 20px 20px">
+<div class="section-lbl">Enjeksiyon Rotasyonu</div>
+<div class="warn">Son enjeksiyon: <strong>${lastSite}</strong> (${fmt(lastInj).day} ${fmt(lastInj).month})<br>Sıradaki önerilen: <strong>${nextSite}</strong></div>
+</div>`;
+}
+
+const chartHtml=weekStats.slice(0,Math.min(12,weekStats.length)).map(w=>{
+const c=w.pct>=80?"#10b981":w.pct>=50?"#f59e0b":"#ef4444";
+return`<div class="chart-bar"><div class="chart-fill" style="width:${w.pct}%;background:linear-gradient(90deg,${c},${c}88)"></div><div class="chart-lbl">Hafta ${w.week}: %${w.pct}</div></div>`;
+}).join("");
+
+return`
+<div class="hdr">
+<div class="title" style="margin-bottom:16px">İstatistikler</div>
+</div>
+${injRotation}
+<div style="padding:0 20px 40px">
+<div class="section-lbl">Haftalık Uyum Oranı</div>
+${chartHtml}
+</div>
+<div class="bottomnav">
+<button class="bnav-btn" onclick="S.tab='main';render()"><div class="bnav-icon">📋</div>Günlük</button>
+<button class="bnav-btn active" onclick="S.tab='stats';render()"><div class="bnav-icon">📊</div>İstatistik</button>
+<button class="bnav-btn" onclick="S.tab='meas';render()"><div class="bnav-icon">📏</div>Ölçüm</button>
+<button class="bnav-btn" onclick="S.tab='settings';render()"><div class="bnav-icon">⚙️</div>Ayarlar</button>
+</div>`;
+}
+
+function renderMeas(){
+const sorted=[...S.meas].reverse();
+const measCards=sorted.length>0?sorted.map(m=>{
+const d=fmt(m.date);
+return`<div class="meas-card">
+<div class="meas-date">${d.day} ${d.month}</div>
+<div class="meas-row">
+<div class="meas-item"><div class="meas-val">${m.weight} kg</div><div class="meas-lbl">Kilo</div></div>
+${m.bf?`<div class="meas-item"><div class="meas-val">%${m.bf}</div><div class="meas-lbl">Yağ</div></div>`:""}
+</div>
+${m.chest||m.arm||m.waist?`<div class="meas-row">
+${m.chest?`<div class="meas-item"><div class="meas-val">${m.chest} cm</div><div class="meas-lbl">Göğüs</div></div>`:""}
+${m.arm?`<div class="meas-item"><div class="meas-val">${m.arm} cm</div><div class="meas-lbl">Kol</div></div>`:""}
+${m.waist?`<div class="meas-item"><div class="meas-val">${m.waist} cm</div><div class="meas-lbl">Bel</div></div>`:""}
+</div>`:""}
+${m.note?`<div style="font-size:12px;color:#71717a;margin-top:8px;font-style:italic">"${m.note}"</div>`:""}
+</div>`;
+}).join(""):`<div class="empty" style="padding:60px 20px"><div class="empty-icon">📏</div><div class="empty-text">Henüz ölçüm yok</div></div>`;
+
+return`
+<div class="hdr">
+<div class="title" style="margin-bottom:16px">Ölçümler & Kilo</div>
+</div>
+<div style="padding:0 20px 20px">
+<button class="btn" onclick="openModal('meas-tpl')">+ Yeni Ölçüm Ekle</button>
+</div>
+<div style="padding:0 20px 100px">
+${measCards}
+</div>
+<div class="bottomnav">
+<button class="bnav-btn" onclick="S.tab='main';render()"><div class="bnav-icon">📋</div>Günlük</button>
+<button class="bnav-btn" onclick="S.tab='stats';render()"><div class="bnav-icon">📊</div>İstatistik</button>
+<button class="bnav-btn active" onclick="S.tab='meas';render()"><div class="bnav-icon">📏</div>Ölçüm</button>
+<button class="bnav-btn" onclick="S.tab='settings';render()"><div class="bnav-icon">⚙️</div>Ayarlar</button>
+</div>`;
+}
+
+function renderSettings(){
+return`
+<div class="hdr">
+<div class="title" style="margin-bottom:16px">Ayarlar</div>
+</div>
+<div style="padding:0 20px 100px">
+<div class="warn">⚠️ Verileriniz sadece cihazınızda saklanır. Düzenli yedek almanızı öneririz.</div>
+<button class="btn" onclick="exportData()" style="margin-bottom:8px">💾 Verileri Yedekle (JSON)</button>
+<button class="btn btn-sec" onclick="importData()" style="margin-bottom:24px">📥 Yedek Yükle</button>
+<div class="section-lbl" style="margin-bottom:8px">Döngü Bilgileri</div>
+<div style="background:#18181b;border-radius:10px;padding:14px;margin-bottom:16px">
+<div style="font-size:12px;color:#a1a1aa;line-height:1.8">
+<div>Başlangıç: <strong style="color:#fafafa">${fmt(S.cycle[0][0]).day} ${fmt(S.cycle[0][0]).month}</strong></div>
+<div>Bitiş: <strong style="color:#fafafa">${fmt(S.cycle[167][0]).day} ${fmt(S.cycle[167][0]).month}</strong></div>
+<div>Toplam Enjeksiyon: <strong style="color:#fafafa">${Object.keys(S.inj).length}</strong></div>
+<div>Toplam Ölçüm: <strong style="color:#fafafa">${S.meas.length}</strong></div>
+</div>
+</div>
+<button class="btn btn-sec" onclick="S.start=null;S.cycle=[];S.tab='main';render()" style="margin-bottom:8px">📅 Tarihi Değiştir</button>
+<button class="btn" onclick="resetAll()" style="background:#ef4444;margin-top:24px">🗑️ Tüm Verileri Sil</button>
+</div>
+<div class="bottomnav">
+<button class="bnav-btn" onclick="S.tab='main';render()"><div class="bnav-icon">📋</div>Günlük</button>
+<button class="bnav-btn" onclick="S.tab='stats';render()"><div class="bnav-icon">📊</div>İstatistik</button>
+<button class="bnav-btn" onclick="S.tab='meas';render()"><div class="bnav-icon">📏</div>Ölçüm</button>
+<button class="bnav-btn active" onclick="S.tab='settings';render()"><div class="bnav-icon">⚙️</div>Ayarlar</button>
+</div>`;
+}
+
+function render(){
+if(!S.start||!S.cycle.length){renderPicker();return}
+let html="";
+if(S.tab==="main")html=renderMain();
+else if(S.tab==="stats")html=renderStats();
+else if(S.tab==="meas")html=renderMeas();
+else if(S.tab==="settings")html=renderSettings();
+document.getElementById("app").innerHTML=html;
+}
+
+window._sel=(i)=>{S.sel=i;render()};
+window._tog=(ds,i)=>{toggle(ds,i)};
+window._note=()=>{const ds=S.cycle[S.sel][0];S.notes[ds]=document.getElementById("nt").value;save()};
+
+load();
+render();
+</script>
+
+<template id="inj-tpl">
+<div style="position:relative">
+<button class="sheet-close" onclick="closeModal()">×</button>
+<div class="sheet-title">Enjeksiyon Kaydı</div>
+<div class="input-group">
+<div class="input-lbl">Enjeksiyon Bölgesi</div>
+<select id="inj-site" class="input">
+<option value="">Seç...</option>
+${INJ_SITES.map(s=>`<option value="${s}">${s}</option>`).join("")}
+</select>
+</div>
+<div class="input-group">
+<div class="input-lbl">Not (opsiyonel)</div>
+<input type="text" id="inj-note" class="input" placeholder="PIP, kanama, vb...">
+</div>
+<button class="btn" onclick="addInj()">Kaydet</button>
+</div>
+</template>
+
+<template id="side-tpl">
+<div style="position:relative">
+<button class="sheet-close" onclick="closeModal()">×</button>
+<div class="sheet-title">Yan Etki Ekle</div>
+<div class="input-lbl" style="margin-bottom:8px">Belirtiler (çoklu seçim)</div>
+<div class="side-grid">
+${SIDE_EFFECTS.map(e=>`<button class="side-btn" data-side="${e}" onclick="toggleSide(this,'${e}')">${e}</button>`).join("")}
+</div>
+<div class="input-group">
+<div class="input-lbl">Detay (opsiyonel)</div>
+<textarea id="side-note" class="input" style="min-height:60px" placeholder="Şiddet, süre, vs..."></textarea>
+</div>
+<button class="btn" onclick="addSides()">Kaydet</button>
+</div>
+</template>
+
+<template id="meas-tpl">
+<div style="position:relative">
+<button class="sheet-close" onclick="closeModal()">×</button>
+<div class="sheet-title">Ölçüm Ekle</div>
+<div class="input-group">
+<div class="input-lbl">Kilo (kg) *</div>
+<input type="number" step="0.1" id="meas-weight" class="input" placeholder="85.5">
+</div>
+<div class="input-group">
+<div class="input-lbl">Yağ Oranı (%)</div>
+<input type="number" step="0.1" id="meas-bf" class="input" placeholder="15.5">
+</div>
+<div class="input-group">
+<div class="input-lbl">Göğüs (cm)</div>
+<input type="number" step="0.1" id="meas-chest" class="input" placeholder="105">
+</div>
+<div class="input-group">
+<div class="input-lbl">Kol (cm)</div>
+<input type="number" step="0.1" id="meas-arm" class="input" placeholder="42">
+</div>
+<div class="input-group">
+<div class="input-lbl">Bel (cm)</div>
+<input type="number" step="0.1" id="meas-waist" class="input" placeholder="85">
+</div>
+<div class="input-group">
+<div class="input-lbl">Not</div>
+<input type="text" id="meas-note" class="input" placeholder="Sabah açken ölçüldü">
+</div>
+<button class="btn" onclick="addMeas()">Kaydet</button>
+</div>
+</template>
+</body>
+</html>
